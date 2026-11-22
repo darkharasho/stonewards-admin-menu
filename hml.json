@@ -1,0 +1,19 @@
+{
+  "$schema": "https://hml-share.project96.workers.dev/v1/catalog/schema.json",
+  "schema": 1,
+  "mods": [
+    {
+      "id": "admin-menu",
+      "name": "AdminMenu",
+      "description": "In-game admin menu on F1: revive, kill, teleport and edit stats of players, spawn items, chests and resources, god mode, infinite stamina and ammo, super pickaxes.",
+      "games": [
+        "stonewards"
+      ],
+      "icon": "thunderstore/icon.png",
+      "readme": "README.md",
+      "dependencies": [
+        "BepInEx-BepInExPack-5.4.2305"
+      ]
+    }
+  ]
+}
