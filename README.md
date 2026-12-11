@@ -8,7 +8,7 @@ A BepInEx plugin for Stonewards that adds an in-game admin/cheat menu, following
 - **Items tab** — search and browse the item catalog and spawn any item, with an amount next to each one.
 - **Resources tab** — add meta currency to your save, spawn any kind of treasure chest in front of you, and spawn dug-up resources and scrap.
 - **Admins tab** — see everyone who can use the admin menu in your games, and revoke anyone you granted it to, online or not.
-- **Cheats tab** — toggle god mode, infinite stamina, infinite arrows & bombs, quick offer (the whole stack to the forge in one press), a super pickaxe (25x dig strength) and a super speed pickaxe (3x digging speed), and slide the pickaxe's dig size up to a bomb's crater or its reach out to 20 metres.
+- **Cheats tab** — toggle god mode, infinite stamina, infinite arrows, shotgun shells & bombs, quick offer (the whole stack to the forge in one press), a super pickaxe (25x dig strength) and a super speed pickaxe (3x digging speed), and slide the pickaxe's dig size up to a bomb's crater or its reach out to 20 metres.
 - A themed, tabbed panel matching the game's own menus, not a raw debug list.
 
 ## Opening the menu
@@ -28,7 +28,7 @@ Settings are stored in `BepInEx/config/com.darkharasho.stonewards.adminmenu.cfg`
 | `Controls` | `CloseOnEscape` | `true` | Also close the admin menu with Escape, instead of opening the pause menu. |
 | `Cheats` | `GodMode` | `false` | Keep your health topped up and block incoming damage. |
 | `Cheats` | `InfiniteStamina` | `false` | Never run out of stamina when sprinting, climbing or blocking. |
-| `Cheats` | `InfiniteAmmo` | `false` | Arrows, bombs and other throwables are never used up. You need at least one to start with. |
+| `Cheats` | `InfiniteAmmo` | `false` | Arrows, shotgun shells, bombs and other throwables are never used up. You need at least one to start with. |
 | `Cheats` | `SuperPickaxe` | `false` | Dig with 25x strength, including the heavy dig bonus. |
 | `Cheats` | `SuperSpeedPickaxe` | `false` | Dig 3x faster. |
 | `Cheats` | `QuickOffer` | `false` | Offer the whole stack to the forge in one press, instead of one item at a time. Works on any host: with this mod on the host the stack goes in at once, otherwise about 25 items a second (the most a vanilla host's forge can credit without losing items). |

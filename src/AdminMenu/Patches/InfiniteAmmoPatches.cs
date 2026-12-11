@@ -3,7 +3,7 @@ using HarmonyLib;
 namespace AdminMenu.Patches
 {
     /// <summary>
-    /// Infinite arrows and throwables for the local player. The inventory lives on the host,
+    /// Infinite arrows, shotgun shells and throwables for the local player. The inventory lives on the host,
     /// so everything here works by changing which commands this client sends, which needs no mod on the host.
     /// </summary>
     [HarmonyPatch]
@@ -14,7 +14,7 @@ namespace AdminMenu.Patches
         private static readonly AccessTools.FieldRef<InventorySystem, int> SelectedSlot =
             AccessTools.FieldRefAccess<InventorySystem, int>("slotSelected");
 
-        // Set only while a local bow shot runs, so building and repairs, which remove items
+        // Set only while a local bow or shotgun shot runs, so building and repairs, which remove items
         // through the same command on the host, still cost materials.
         private static bool _localShot;
 
@@ -29,7 +29,18 @@ namespace AdminMenu.Patches
         [HarmonyPatch(typeof(BowTool), "ShootArrow")]
         private static void AfterArrow() => _localShot = false;
 
-        /// <summary>The bow only fires while you hold at least one arrow, so skipping the removal is enough.</summary>
+        [HarmonyPrefix]
+        [HarmonyPatch(typeof(ShotgunTool), "Shoot")]
+        private static void BeforeShotgun(ShotgunTool __instance)
+        {
+            _localShot = Cheats.InfiniteAmmoActive && __instance.Player != null && __instance.Player.isLocalPlayer;
+        }
+
+        [HarmonyFinalizer]
+        [HarmonyPatch(typeof(ShotgunTool), "Shoot")]
+        private static void AfterShotgun() => _localShot = false;
+
+        /// <summary>The bow and shotgun only fire while you hold at least one round, so skipping the removal is enough.</summary>
         [HarmonyPrefix]
         [HarmonyPatch(typeof(InventorySystem), nameof(InventorySystem.CmdRemoveItemQuantity))]
         private static bool SkipAmmoRemoval() => !_localShot;

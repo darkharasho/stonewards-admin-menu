@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.14
+
+- Infinite ammo now covers the shotgun: firing it no longer uses shells.
+
 ## 0.1.13
 
 - Fixed for Stonewards 0.4.4: the mod loads again. The game removed the ballista you fire yourself (its turrets now fire on their own and use no ammo), so infinite ammo now covers arrows and throwables only.
