@@ -28,7 +28,7 @@ Settings are stored in `BepInEx/config/com.darkharasho.stonewards.adminmenu.cfg`
 | `Controls` | `CloseOnEscape` | `true` | Also close the admin menu with Escape, instead of opening the pause menu. |
 | `Cheats` | `GodMode` | `false` | Keep your health topped up and block incoming damage. |
 | `Cheats` | `InfiniteStamina` | `false` | Never run out of stamina when sprinting, climbing or blocking. |
-| `Cheats` | `InfiniteAmmo` | `false` | Arrows, ballista bolts, bombs and other throwables are never used up. You need at least one to start with. |
+| `Cheats` | `InfiniteAmmo` | `false` | Arrows, bombs and other throwables are never used up. You need at least one to start with. |
 | `Cheats` | `SuperPickaxe` | `false` | Dig with 25x strength, including the heavy dig bonus. |
 | `Cheats` | `SuperSpeedPickaxe` | `false` | Dig 3x faster. |
 | `Cheats` | `QuickOffer` | `false` | Offer the whole stack to the forge in one press, instead of one item at a time. Works on any host: with this mod on the host the stack goes in at once, otherwise about 25 items a second (the most a vanilla host's forge can credit without losing items). |

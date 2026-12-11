@@ -220,9 +220,9 @@ namespace AdminMenu
         {
             try
             {
-                if (!SteamManager.Initialized || SteamLobby.Instance == null)
+                if (!SteamManager.Initialized || LobbyService.Instance == null)
                     return CSteamID.Nil;
-                return new CSteamID(SteamLobby.Instance.currentLobbyID);
+                return new CSteamID(LobbyService.Instance.CurrentLobbyId);
             }
             catch (Exception)
             {

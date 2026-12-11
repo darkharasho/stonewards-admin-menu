@@ -13,7 +13,7 @@ namespace AdminMenu
     {
         public const string PluginGuid = "com.darkharasho.stonewards.adminmenu";
         public const string PluginName = "AdminMenu";
-        public const string PluginVersion = "0.1.12";
+        public const string PluginVersion = "0.1.13";
 
         /// <summary>
         /// The mod author's Steam ID (darkharasho). Always treated as a trusted admin, in addition to whoever
@@ -78,7 +78,7 @@ namespace AdminMenu
                 "Never run out of stamina when sprinting, climbing or blocking.", null,
                 new ConfigurationManagerAttributes { DispName = "Infinite stamina", Order = 20 }));
             InfiniteAmmo = Config.Bind("Cheats", "InfiniteAmmo", false, new ConfigDescription(
-                "Arrows, ballista bolts, bombs and other throwables are never used up. You need at least one to start with.", null,
+                "Arrows, bombs and other throwables are never used up. You need at least one to start with.", null,
                 new ConfigurationManagerAttributes { DispName = "Infinite arrows & bombs", Order = 15 }));
             SuperPickaxe = Config.Bind("Cheats", "SuperPickaxe", false, new ConfigDescription(
                 "Dig with 25x strength, including the heavy dig bonus.", null,

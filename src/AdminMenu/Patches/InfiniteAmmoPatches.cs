@@ -1,10 +1,9 @@
-using System;
 using HarmonyLib;
 
 namespace AdminMenu.Patches
 {
     /// <summary>
-    /// Infinite arrows, ballista bolts and throwables for the local player. The inventory lives on the host,
+    /// Infinite arrows and throwables for the local player. The inventory lives on the host,
     /// so everything here works by changing which commands this client sends, which needs no mod on the host.
     /// </summary>
     [HarmonyPatch]
@@ -14,10 +13,8 @@ namespace AdminMenu.Patches
             AccessTools.FieldRefAccess<InventorySystem, FirstPersonController>("player");
         private static readonly AccessTools.FieldRef<InventorySystem, int> SelectedSlot =
             AccessTools.FieldRefAccess<InventorySystem, int>("slotSelected");
-        private static readonly Func<SiegeWeapon, bool> HasAuthorityOnTurret =
-            AccessTools.MethodDelegate<Func<SiegeWeapon, bool>>(AccessTools.PropertyGetter(typeof(SiegeWeapon), "HasAuthorityOnTurret"));
 
-        // Set only while a local bow shot or ballista shot runs, so building and repairs, which remove items
+        // Set only while a local bow shot runs, so building and repairs, which remove items
         // through the same command on the host, still cost materials.
         private static bool _localShot;
 
@@ -32,18 +29,7 @@ namespace AdminMenu.Patches
         [HarmonyPatch(typeof(BowTool), "ShootArrow")]
         private static void AfterArrow() => _localShot = false;
 
-        [HarmonyPrefix]
-        [HarmonyPatch(typeof(Ballista), "OnFire")]
-        private static void BeforeBolt(Ballista __instance)
-        {
-            _localShot = Cheats.InfiniteAmmoActive && HasAuthorityOnTurret(__instance);
-        }
-
-        [HarmonyFinalizer]
-        [HarmonyPatch(typeof(Ballista), "OnFire")]
-        private static void AfterBolt() => _localShot = false;
-
-        /// <summary>The bow and ballista only fire while you hold at least one, so skipping the removal is enough.</summary>
+        /// <summary>The bow only fires while you hold at least one arrow, so skipping the removal is enough.</summary>
         [HarmonyPrefix]
         [HarmonyPatch(typeof(InventorySystem), nameof(InventorySystem.CmdRemoveItemQuantity))]
         private static bool SkipAmmoRemoval() => !_localShot;

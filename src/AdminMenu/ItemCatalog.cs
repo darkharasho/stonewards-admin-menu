@@ -54,7 +54,7 @@ namespace AdminMenu
         /// <summary>
         /// The game has no "resource" flag, so this collects what it treats as one: whatever a dig profile can
         /// drop (<c>DigMatterProfileSO.resourceClusters</c>, private, and only loaded in a level), scrap items and
-        /// what they refine into, and the rewards the exchange hands out. The item-side flags work in the hub
+        /// what they refine into, and what the exchange recycles items into. The item-side flags work in the hub
         /// too, where no dig profile is loaded.
         /// </summary>
         private static HashSet<string> ResourceIds(List<ItemDataSO> items)
@@ -65,11 +65,17 @@ namespace AdminMenu
                 if (item != null && !string.IsNullOrEmpty(item.itemID))
                     ids.Add(item.itemID);
             }
-            void AddRewards(ExchangeResourceList list)
+            // Recycle rewards can differ per world map, so take every map's item.
+            void AddRewards(List<CraftRecipeSO.ItemRequired> rewards)
             {
-                if (list?.items == null) return;
-                foreach (var reward in list.items)
-                    Add(reward.item);
+                if (rewards == null) return;
+                foreach (var reward in rewards)
+                {
+                    if (reward.itemPerWorld == null) continue;
+                    if (Traverse.Create(reward.itemPerWorld).Field("_itemPerWorld").GetValue() is System.Collections.IEnumerable perWorld)
+                        foreach (var entry in perWorld)
+                            Add(Traverse.Create(entry).Field<ItemDataSO>("ItemDataSO").Value);
+                }
             }
 
             foreach (var item in items)
@@ -82,8 +88,7 @@ namespace AdminMenu
                 }
                 if (item.canBeExchanged)
                 {
-                    AddRewards(item.level1ExchangeRewards);
-                    AddRewards(item.level2ExchangeRewards);
+                    AddRewards(item.RecycleRewards);
                 }
             }
 
@@ -183,7 +188,9 @@ namespace AdminMenu
             if (chest == null || player == null || ItemManager.Instance == null || !PlayerActions.ActionsAllowed)
                 return;
             var position = player.transform.position + player.transform.forward * 2f + Vector3.up;
-            ItemManager.Instance.CmdInstantiateCarriableObject(chest.Id, position);
+            // Chest loot and the mimic roll scale with how deep in the mine a chest was found. 0 rolls it as if
+            // found at the entrance, so a spawned chest is never a mimic.
+            ItemManager.Instance.CmdInstantiateCarriableObject(chest.Id, position, 0f);
             Plugin.Log.LogInfo($"Spawned chest {chest.Id}");
         }
 

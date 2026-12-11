@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.13
+
+- Fixed for Stonewards 0.4.4: the mod loads again. The game removed the ballista you fire yourself (its turrets now fire on their own and use no ammo), so infinite ammo now covers arrows and throwables only.
+- Spawned chests roll their loot as if found at the mine entrance, and are never mimics. The game now scales chest loot by how deep in the mine a chest is found.
+
 ## 0.1.12
 
 - The menu hotkeys now work while you're moving or holding other keys. Before, pressing one while holding W, Shift or any other key did nothing.
