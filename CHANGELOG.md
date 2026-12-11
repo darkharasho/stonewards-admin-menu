@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.15
+
+- Fix: with this mod on the host, a level-up can no longer leave the game stuck in the "everyone pick an upgrade" step. A new level-up that arrived while players' upgrade screens were still closing showed its cards and then closed them unpicked, and the host then waited for that pick forever. Quick offer's chained levels did this every time. The host now holds each new level-up until the previous screens have closed (about 1.5 seconds), then opens them one after another. A level-up during a running pick waits its turn too, instead of replacing the cards on screen. Clients don't need the mod.
+
 ## 0.1.14
 
 - Infinite ammo now covers the shotgun: firing it no longer uses shells.
