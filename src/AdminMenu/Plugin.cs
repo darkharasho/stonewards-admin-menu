@@ -13,7 +13,7 @@ namespace AdminMenu
     {
         public const string PluginGuid = "com.darkharasho.stonewards.adminmenu";
         public const string PluginName = "AdminMenu";
-        public const string PluginVersion = "0.1.15";
+        public const string PluginVersion = "0.1.16";
 
         /// <summary>
         /// The mod author's Steam ID (darkharasho). Always treated as a trusted admin, in addition to whoever
@@ -107,7 +107,6 @@ namespace AdminMenu
             Patch(typeof(ServerUpdateHealthPatch));
             Patch(typeof(ServerUpdateHealthPercentagePatch));
             Patch(typeof(InfiniteAmmoPatches));
-            Patch(typeof(RagdollReviveFix));
             Patch(typeof(DigSpeedPatch));
             Patch(typeof(QuickOfferPatch));
             Patch(typeof(ForgeBulkCreditPatch));

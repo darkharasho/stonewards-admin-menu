@@ -11,6 +11,12 @@ namespace AdminMenu
         public uint NetId;
     }
 
+    /// <summary>A trusted client asking the host to revive a player whose body someone is carrying.</summary>
+    internal struct ReviveRequestMessage : NetworkMessage
+    {
+        public uint NetId;
+    }
+
     /// <summary>
     /// Player admin actions. Most go through a game Command marked <c>requiresAuthority = false</c>, so they work
     /// from the host and from a client alike; Bring needs the host.
@@ -25,10 +31,18 @@ namespace AdminMenu
 
         private static bool _bringHandler;
 
+        /// <summary>
+        /// The first release whose host handles <see cref="ReviveRequestMessage"/>. Mirror disconnects a client
+        /// that sends a message the host has no handler for, so older hosts never get one.
+        /// </summary>
+        private const string ReviveRequestSince = "0.1.16";
+
         static PlayerActions()
         {
             Writer<BringRequestMessage>.write = (writer, message) => writer.WriteUInt(message.NetId);
             Reader<BringRequestMessage>.read = reader => new BringRequestMessage { NetId = reader.ReadUInt() };
+            Writer<ReviveRequestMessage>.write = (writer, message) => writer.WriteUInt(message.NetId);
+            Reader<ReviveRequestMessage>.read = reader => new ReviveRequestMessage { NetId = reader.ReadUInt() };
         }
 
         public static void Update()
@@ -37,6 +51,7 @@ namespace AdminMenu
             if (NetworkServer.active && !_bringHandler)
             {
                 NetworkServer.ReplaceHandler<BringRequestMessage>(OnBringRequest);
+                NetworkServer.ReplaceHandler<ReviveRequestMessage>(OnReviveRequest);
                 _bringHandler = true;
             }
             else if (!NetworkServer.active)
@@ -78,25 +93,72 @@ namespace AdminMenu
             Plugin.Log.LogInfo($"Killed {player.playerName}");
         }
 
+        /// <summary>
+        /// Whether this peer can revive <paramref name="player"/>. A carried body has to be dropped first, and
+        /// only the carrier may send the drop Command, so a client needs a host running this mod to do it.
+        /// </summary>
+        public static bool CanRevive(FirstPersonController player) =>
+            !IsCarried(player) || NetworkServer.active || CanRouteRevive;
+
+        private static bool CanRouteRevive => Access.RoutesThroughHost && Access.HostVersionAtLeast(ReviveRequestSince);
+
         public static void Revive(FirstPersonController player)
         {
             if (!ActionsAllowed || player == null || player.PlayerStats == null || !player.PlayerStats.isDead)
                 return;
-            // A carried body has its model and collider switched off until it's dropped, and the carrier keeps
-            // holding it, so drop it first the way the revive shrine does. The Commands run in order on the host.
+            if (IsCarried(player) && !NetworkServer.active)
+            {
+                if (!CanRouteRevive)
+                {
+                    Plugin.Log.LogWarning($"Can't revive {player.playerName} while their body is carried: the host needs admin menu {ReviveRequestSince} or later");
+                    return;
+                }
+                NetworkClient.Send(new ReviveRequestMessage { NetId = player.netId });
+                Plugin.Log.LogInfo($"Asked the host to revive {player.playerName}");
+                return;
+            }
+            ReviveNow(player);
+            Plugin.Log.LogInfo($"Revived {player.playerName}");
+        }
+
+        private static void OnReviveRequest(NetworkConnectionToClient sender, ReviveRequestMessage message)
+        {
+            if (!Access.IsTrusted(sender))
+            {
+                Plugin.Log.LogWarning($"Ignored a revive request from untrusted connection {sender.address}");
+                return;
+            }
+            var target = Players().FirstOrDefault(p => p.netId == message.NetId);
+            if (target == null || target.PlayerStats == null || !target.PlayerStats.isDead)
+                return;
+            ReviveNow(target);
+            var requester = Players().FirstOrDefault(p => p.connectionToClient == sender);
+            Plugin.Log.LogInfo($"{(requester != null ? requester.playerName : sender.address)} revived {target.playerName}");
+        }
+
+        /// <summary>
+        /// Revives <paramref name="player"/>, dropping their body first if someone is carrying it. Only call on the
+        /// host when the body is carried: the drop Command needs the carrier's authority, which only the carrier
+        /// and the host have.
+        /// </summary>
+        private static void ReviveNow(FirstPersonController player)
+        {
+            // The game refuses to revive a carried body, so drop it the way the revive shrine does. On the host
+            // the Command runs straight away, and it also clears the carrier's held item.
             var position = player.transform.position;
             var carrier = CarrierOf(player);
             if (carrier != null)
             {
                 position = carrier.transform.position + carrier.transform.forward;
-                carrier.CmdReleaseDeadPlayer(carrier, player, position);
-                carrier.PlayerEquipment.CmdSetCarriedDeadPlayer(null, null);
+                carrier.CmdReleaseDeadPlayer(player, position);
             }
             // The revive tool restores health and plays the game's own revive flow; ForceIsDead alone would
             // clear the flag but leave the player at zero health.
             player.CmdUseReviveTool(player, position, 1f);
-            Plugin.Log.LogInfo($"Revived {player.playerName}");
         }
+
+        private static bool IsCarried(FirstPersonController player) =>
+            player != null && player.PlayerCarryHandler != null && player.PlayerCarryHandler.IsCarried;
 
         /// <summary>The player carrying <paramref name="deadPlayer"/>'s body, or null.</summary>
         private static FirstPersonController CarrierOf(FirstPersonController deadPlayer)

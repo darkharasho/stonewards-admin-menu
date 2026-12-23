@@ -184,7 +184,9 @@ namespace AdminMenu
                 }
 
                 var allowed = PlayerActions.ActionsAllowed;
-                revive.SetEnabled(allowed && stats.isDead);
+                revive.SetEnabled(allowed && stats.isDead && PlayerActions.CanRevive(player));
+                revive.tooltip = PlayerActions.CanRevive(player) ? ""
+                    : "Their body is being carried. Only the carrier can drop it, so reviving it needs a host running admin menu 0.1.16 or later.";
                 heal.SetEnabled(allowed);
                 kill.SetEnabled(allowed && !stats.isDead);
                 goTo.SetEnabled(Plugin.Enabled.Value && !isSelf);

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.16
+
+Updated for the Stonewards update of December 18.
+
+- Fix: a dead player no longer looks alive to you, and a revived player no longer stays frozen standing on the revive mat. The game rebuilt its ragdolls, and the mod's old ragdoll fix crashed inside the game's death update. That stopped your copy of the player from updating. The game now stands revived bodies up on its own, so the old fix is gone.
+- Fix: Revive works again, for the host and for trusted admins. It crashed on a game command that the update changed.
+- A trusted admin can revive a body someone is carrying only when the host runs 0.1.16 or later. Only the carrier can drop the body now, so the host does it. The Revive button explains this when it's greyed out.
+
 ## 0.1.15
 
 - Fix: with this mod on the host, a level-up can no longer leave the game stuck in the "everyone pick an upgrade" step. A new level-up that arrived while players' upgrade screens were still closing showed its cards and then closed them unpicked, and the host then waited for that pick forever. Quick offer's chained levels did this every time. The host now holds each new level-up until the previous screens have closed (about 1.5 seconds), then opens them one after another. A level-up during a running pick waits its turn too, instead of replacing the cards on screen. Clients don't need the mod.
